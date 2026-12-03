@@ -454,6 +454,37 @@
   .cr-portfolio-content-wrap{flex-direction:column!important;gap:12px!important}
   .cr-portfolio-category.md-project-category{margin-top:0!important;max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:none!important;padding-bottom:2px!important}
   .cr-portfolio-category.md-project-category::-webkit-scrollbar{display:none!important}
+}
+html{overflow-x:clip!important}
+#smooth-wrapper,#smooth-content{max-width:100%!important;overflow-x:clip!important}
+.tp-banner-area,.tp-banner-img,.pp-portfolio-inner{overflow:hidden!important}
+.pp-portfolio-inner .container-fluid{padding-left:15px!important;padding-right:15px!important}
+.pp-testimonial-area{margin-left:0!important;margin-right:0!important;overflow-x:hidden!important}
+.tp-offcanvas-2-area:not(.opened){visibility:hidden!important;pointer-events:none!important}
+.tp-contact-us-form-ptb .container-1784{max-width:min(1784px,calc(100% - 24px))!important;margin-left:auto!important;margin-right:auto!important}
+.md-footer-widget-sm-title{white-space:nowrap!important}
+.md-footer-widget-info a{overflow-wrap:anywhere!important;word-break:break-word!important}
+.md-footer-widget-menu ul{display:flex!important;flex-wrap:wrap!important;gap:8px!important;padding:0!important;margin:0!important}
+.md-footer-widget-menu ul li a{margin-bottom:0!important}
+.md-footer-col-2,.md_inner_footer_style .md-footer-col-2{padding-left:0!important}
+.md-footer-col-3,.md_inner_footer_style .md-footer-col-3{padding-left:0!important}
+@media (min-width:1400px){
+  .md-footer-col-2,.md_inner_footer_style .md-footer-col-2{padding-left:24px!important}
+  .md-footer-col-3,.md_inner_footer_style .md-footer-col-3{padding-left:32px!important}
+}
+.md-copyright-content{margin-bottom:24px!important}
+.md-copyright-big-text{font-size:clamp(42px,14vw,260px)!important;line-height:0.92!important;white-space:nowrap!important}
+.md-copyright-area{padding-bottom:92px!important}
+.md-copyright-right{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:10px 28px!important}
+@media (min-width:768px){.md-copyright-right{justify-content:flex-end!important}}
+.md-copyright-right a:not(:first-child){margin-left:0!important}
+.back-to-top-wrapper{right:20px!important;bottom:0!important;width:42px!important;height:42px!important;z-index:99!important}
+.back-to-top-wrapper.back-to-top-btn-show{right:20px!important;bottom:20px!important}
+.back-to-top-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:42px!important;height:42px!important;line-height:1!important}
+.back-to-top-btn svg{transform:none!important}
+@media (min-width:1200px){
+  .pp-skill-list-title{font-size:38px!important}
+  .pp-skill-list-title span{max-width:165px!important}
 }</style>
   <link rel="stylesheet" href="assets/css/main.css" />
   <!-- CSS here end-->
@@ -594,7 +625,7 @@
     <div id="header-sticky"
       class="tp-header-6-area tp-header-6-style tp-header-transparent z-index-3 pt-45 pl-70 pr-70">
       <div class="container-fluid p-xxl-0">
-        <div class="row gx-xxl-0 align-itp-xxl-0ems-center">
+        <div class="row gx-xxl-0 align-items-center">
           <div class="col-4">
             <div class="tp-header-logo">
               <a href="/">
@@ -2281,7 +2312,7 @@
         <!-- ========== Why Hire Khubaib Shah End ========== -->
 
         <!-- ========== Testimonial Start ========== -->
-        <section class="pp-testimonial-area pp-testimonial-space pb-100" data-bg-color="#FFF669">
+        <section class="pp-testimonial-area pb-100" data-bg-color="#FFF669">
           <div class="container container-1464">
             <div class="pp-section-content-wrapper mb-40">
               <span class="pp-section-subtitle tp-text-black">
@@ -2635,10 +2666,7 @@
                     <h3 class="tp-contact-us-title mb-55 text-white">
                       Send a Message
                     </h3>
-                    <form id="contact-form" action="https://formsubmit.co/syedkhubaibshah@icloud.com" method="POST">
-                      <input type="hidden" name="_subject" value="New Portfolio Message from Khubaib Shah Portfolio" />
-                      <input type="hidden" name="_captcha" value="false" />
-                      <input type="hidden" name="_template" value="table" />
+                    <form id="contact-form" action="https://wa.me/923149784156" method="GET">
                       <div class="row">
                         <div class="col-lg-6">
                           <div class="tp-contact-form-input mb-20">
@@ -2689,7 +2717,7 @@
           <div class="container container-1504">
             <div class="md-widget-area pb-75">
               <div class="row">
-                <div class="col-xl-7">
+                <div class="col-xl-6 col-lg-12">
                   <div class="md-footer-widget mb-40 tp_fade_anim" data-delay="0.2">
                     <h2 class="md-footer-widget-title mb-30 tp_text_invert_2">
                       let’s make it <br />
@@ -2707,7 +2735,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="col-xl-3 col-sm-6">
+                <div class="col-xl-3 col-lg-6 col-sm-6">
                   <div class="md-footer-widget md-footer-col-2 mb-40 tp_fade_anim" data-delay="0.4">
                     <h3 class="md-footer-widget-sm-title pre mb-20 text-white">
                       Contact
@@ -2721,7 +2749,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="col-xl-2 col-sm-6">
+                <div class="col-xl-3 col-lg-6 col-sm-6">
                   <div class="md-footer-widget md-footer-col-3 mb-40 tp_fade_anim" data-delay="0.6">
                     <h3 class="md-footer-widget-sm-title pre mb-20 text-white">
                       Follow us

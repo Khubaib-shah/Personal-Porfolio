@@ -1,6 +1,38 @@
 (function ($) {
 "use strict";
 var windowOn = $(window);
+let smootherInstance = null;
+function getSmoother() {
+return smootherInstance || (typeof ScrollSmoother !== 'undefined' && ScrollSmoother.get ? ScrollSmoother.get() : null);
+}
+function scrollToHashTarget(hash, immediate) {
+if (!hash || hash === '#') return false;
+let targetEl = null;
+try {
+targetEl = document.querySelector(hash);
+} catch (err) {
+return false;
+}
+if (!targetEl) return false;
+const wrapper = document.getElementById('smooth-wrapper');
+if (wrapper && wrapper.scrollTop) wrapper.scrollTop = 0;
+const smoother = getSmoother();
+const headerOffset = 75;
+if (typeof ScrollTrigger !== 'undefined') {
+ScrollTrigger.refresh();
+}
+if (smoother && typeof smoother.offset === 'function') {
+const targetY = Math.max(0, smoother.offset(targetEl, 'top') - headerOffset);
+smoother.scrollTo(targetY, !immediate);
+} else {
+const targetY = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - headerOffset);
+window.scrollTo({
+top: targetY,
+behavior: immediate ? 'auto' : 'smooth'
+});
+}
+return true;
+}
 let tpMenuWrap = $('.tp-mobile-menu-active > ul').clone();
 let tpSideMenu = $('.tp-offcanvas-menu nav');
 tpSideMenu.append(tpMenuWrap);
@@ -43,18 +75,26 @@ btn_wrapper.removeClass('back-to-top-btn-show');
 });
 $(btn).on('click', function (e) {
 e.preventDefault();
-$('html, body').animate({ scrollTop: 0 }, '300');
+const smoother = getSmoother();
+if (smoother) {
+smoother.scrollTo(0, true);
+} else {
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 });
 }
 back_to_top();
 function smoothSctoll() {
-$('.smooth a').on('click', function (event) {
-let target = $(this.getAttribute('href'));
-if (target.length) {
+$(document).on('click', 'a[href^="#"]:not([href="#"]):not([data-bs-toggle])', function (event) {
+const href = this.getAttribute('href');
+if (!href || href.length < 2) return;
+if (scrollToHashTarget(href, false)) {
 event.preventDefault();
-$('html, body').stop().animate({
-scrollTop: target.offset().top - 60
-}, 1500);
+if (window.history && window.history.pushState) {
+try {
+window.history.pushState(null, '', href);
+} catch (err) {}
+}
 }
 });
 }
@@ -88,7 +128,7 @@ const isTouchDevice = ('ontouchstart' in window || navigator.maxTouchPoints > 0 
 if (typeof ScrollSmoother !== 'undefined' && ScrollSmoother.create && $('#smooth-wrapper').length && $('#smooth-content').length) {
 try {
 if (!isTouchDevice) {
-ScrollSmoother.create({
+smootherInstance = ScrollSmoother.create({
 smooth: 1.35,
 effects: true,
 smoothTouch: false,
@@ -807,73 +847,58 @@ dismissPreloader();
 });
 windowOn.on('load', function () {
 dismissPreloader();
+if (window.location.hash) {
+setTimeout(function () {
+scrollToHashTarget(window.location.hash, true);
+}, 120);
+}
 });
 const contactForm = document.getElementById('contact-form');
 if (contactForm) {
 contactForm.addEventListener('submit', function (e) {
-const form = this;
-const submitBtn = form.querySelector('button[type="submit"]');
-const responseBox = form.querySelector('.ajax-response');
-const btnText = submitBtn ? submitBtn.querySelector('.text-1') : null;
-const originalText = btnText ? btnText.textContent : 'Send Message';
-if (window.location.protocol === 'file:') {
 e.preventDefault();
+const form = this;
+const nameVal = (form.querySelector('[name="name"]')?.value || '').trim();
+const emailVal = (form.querySelector('[name="email"]')?.value || '').trim();
+const subjectVal = (form.querySelector('[name="subject"]')?.value || '').trim();
+const messageVal = (form.querySelector('[name="message"]')?.value || '').trim();
+const responseBox = form.querySelector('.ajax-response');
+if (!nameVal || !emailVal || !messageVal) {
 if (responseBox) {
 responseBox.className = 'ajax-response error';
-responseBox.textContent = 'Notice: Form services require a web server (e.g. VS Code Live Server, http://localhost, or your live hosted website). Form submission cannot run from a local file:// URL.';
+responseBox.textContent = 'Please fill in your name, email address, and message.';
 responseBox.style.display = 'block';
 }
 return;
 }
-e.preventDefault();
-if (submitBtn) submitBtn.disabled = true;
-if (btnText) btnText.textContent = 'Sending...';
+const lines = [
+'Hello Khubaib, I would like to connect regarding a project:',
+'',
+'Name: ' + nameVal,
+'Email: ' + emailVal
+];
+if (subjectVal) {
+lines.push('Subject: ' + subjectVal);
+}
+lines.push('Message: ' + messageVal);
+const waUrl = 'https://wa.me/923149784156?text=' + encodeURIComponent(lines.join('\n'));
 if (responseBox) {
-responseBox.className = 'ajax-response';
-responseBox.style.display = 'none';
+responseBox.className = 'ajax-response success';
 responseBox.textContent = '';
-}
-const formData = new FormData(form);
-const data = {};
-formData.forEach((value, key) => (data[key] = value));
-fetch('https://formsubmit.co/ajax/syedkhubaibshah@icloud.com', {
-method: 'POST',
-headers: {
-'Content-Type': 'application/json',
-'Accept': 'application/json'
-},
-body: JSON.stringify(data)
-})
-.then(response => response.json())
-.then(result => {
-if (result.success === 'true' || result.success === true) {
-if (responseBox) {
-responseBox.className = 'ajax-response success';
-responseBox.textContent = 'Thank you! Your message has been sent successfully. I will get back to you soon.';
+const msgSpan = document.createElement('span');
+msgSpan.textContent = 'Redirecting to WhatsApp... ';
+const fallbackLink = document.createElement('a');
+fallbackLink.href = waUrl;
+fallbackLink.target = '_blank';
+fallbackLink.rel = 'noopener noreferrer';
+fallbackLink.style.color = '#FFF669';
+fallbackLink.style.textDecoration = 'underline';
+fallbackLink.textContent = 'Click here if WhatsApp does not open';
+responseBox.appendChild(msgSpan);
+responseBox.appendChild(fallbackLink);
 responseBox.style.display = 'block';
 }
-form.reset();
-} else if (result.message && result.message.toLowerCase().includes('activat')) {
-if (responseBox) {
-responseBox.className = 'ajax-response success';
-responseBox.textContent = 'Action Required: FormSubmit has sent an "Activate Form" link to syedkhubaibshah@icloud.com. Open your inbox and click it once to start receiving messages!';
-responseBox.style.display = 'block';
-}
-} else {
-throw new Error(result.message || 'Submission failed');
-}
-})
-.catch(err => {
-if (responseBox) {
-responseBox.className = 'ajax-response error';
-responseBox.textContent = err.message || 'Oops! Failed to send. Please email me directly at syedkhubaibshah@icloud.com';
-responseBox.style.display = 'block';
-}
-})
-.finally(() => {
-if (submitBtn) submitBtn.disabled = false;
-if (btnText) btnText.textContent = originalText;
-});
+window.location.href = waUrl;
 });
 }
 })(jQuery);
